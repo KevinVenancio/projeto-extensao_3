@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoEmpréstimo - Consumo Responsável</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="text-slate-700 antialiased bg-slate-50">
+
+
+    <!-- TELA DE LOGIN               -->
+
+    <div id="onboarding-screen"
+        class="fixed inset-0 bg-emerald-600 z-[100] flex flex-col justify-center items-center p-6 text-white transition-opacity duration-300">
+        <i class="fa-solid fa-leaf text-6xl md:text-8xl mb-6 shadow-emerald-800 drop-shadow-lg"></i>
+        <h1 class="text-4xl md:text-5xl font-bold mb-3 text-center">EcoEmpréstimo</h1>
+        <p class="text-emerald-100 text-center mb-10 text-lg md:text-xl">Comunidade de Consumo Responsável
+        </p>
+
+        <div class="bg-white p-6 md:p-8 rounded-2xl w-full max-w-md shadow-2xl text-slate-700 relative overflow-hidden">
+            <h2 class="text-xl font-bold mb-6 text-center">Acessar a Comunidade</h2>
+
+            <div class="mb-4">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Como devemos te chamar?</label>
+                <input type="text" id="username-input" placeholder="Seu nome ou apelido..."
+                    class="w-full p-4 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-lg">
+            </div>
+
+            <div class="mb-8 p-4 bg-slate-50 border border-slate-100 rounded-xl">
+                <label class="block text-sm font-bold text-slate-700 mb-1">Já possui conta? (Opcional)</label>
+                <p class="text-xs text-slate-500 mb-3">Cole seu ID de Usuário abaixo para recuperar seus itens.</p>
+                <input type="text" id="userid-input" placeholder="Ex: usr_a1b2c3d4e"
+                    class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono">
+            </div>
+
+            <button onclick="app.login()"
+                class="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl hover:bg-emerald-700 transition shadow-lg text-lg">
+                Entrar no Aplicativo
+            </button>
+
+        </div>
+    </div>
+
+    <!-- LAYOUT                 -->
+
+    <div id="app-layout" class="hidden h-screen w-full flex-col md:flex-row overflow-hidden relative">
+
+        <aside class="hidden md:flex flex-col w-72 bg-white border-r border-gray-200 z-20 shadow-sm relative">
+            <div class="p-6 border-b border-gray-100 flex items-center gap-3">
+                <div class="bg-emerald-100 p-2 rounded-lg text-emerald-600">
+                    <i class="fa-solid fa-leaf text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-slate-800 tracking-tight leading-tight">EcoEmpréstimo</h1>
+                    <span id="sidebar-admin-badge"
+                        class="hidden bg-red-100 text-red-600 text-[10px] font-bold px-2 py-0.5 rounded">MODO
+                        ADMIN</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-4 flex flex-col gap-2 mt-4">
+                <button onclick="app.switchTab('tab-feed')" data-target="tab-feed"
+                    class="nav-btn desktop-btn flex items-center p-4 rounded-xl font-bold transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                    <i class="fa-solid fa-compass w-8 text-xl text-center mr-3"></i>
+                    <span class="text-[15px]">Explorar Itens</span>
+                </button>
+                <button onclick="app.switchTab('tab-my-items')" data-target="tab-my-items"
+                    class="nav-btn desktop-btn flex items-center p-4 rounded-xl font-bold transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                    <i class="fa-solid fa-box w-8 text-xl text-center mr-3"></i>
+                    <span class="text-[15px]">Meu Inventário</span>
+                </button>
+                <button onclick="app.switchTab('tab-borrows')" data-target="tab-borrows"
+                    class="nav-btn desktop-btn flex items-center p-4 rounded-xl font-bold transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                    <i class="fa-solid fa-hand-holding-heart w-8 text-xl text-center mr-3"></i>
+                    <span class="text-[15px]">Meus Empréstimos</span>
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-gray-100">
+                <button onclick="app.switchTab('tab-profile')" data-target="tab-profile"
+                    class="nav-btn desktop-btn w-full flex items-center p-4 rounded-xl font-bold transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800">
+                    <i class="fa-solid fa-gear w-8 text-xl text-center mr-3"></i>
+                    <span class="text-[15px]">Configurações</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL (HEADER + CONTEÚDO) -->
+        <div class="flex-1 flex flex-col h-full relative overflow-hidden bg-slate-50/50">
+
+            <!-- HEADER MOBILE & DESKTOP -->
+            <header id="main-header"
+                class="bg-white px-6 pt-12 pb-4 md:py-5 border-b border-gray-100 shadow-sm z-10 flex justify-between items-center rounded-b-2xl md:rounded-none">
+                <div>
+                    <p
+                        class="text-xs md:text-sm text-gray-400 font-semibold uppercase tracking-wider flex items-center gap-2">
+                        Bem-vindo(a) <span id="header-admin-badge"
+                            class="hidden bg-red-100 text-red-600 text-[9px] px-1.5 py-0.5 rounded-full font-bold">ADMIN</span>
+                    </p>
+                    <h2 id="header-username" class="text-xl md:text-2xl font-bold text-emerald-700">Usuário</h2>
+                </div>
+                <div class="h-10 w-10 md:h-12 md:w-12 bg-emerald-50 border border-emerald-100 rounded-full flex justify-center items-center text-emerald-600 shadow-sm cursor-pointer hover:bg-emerald-100 transition"
+                    onclick="app.switchTab('tab-profile')">
+                    <i class="fa-solid fa-user-astronaut md:text-lg"></i>
+                </div>
+            </header>
+
+            <!-- CONTEÚDO DAS ABAS -->
+
+
+
+            <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar p-5 md:p-8 pb-24 md:pb-8">
+
+                <!-- ABA 1: FEED / EXPLORAR -->
+                <section id="tab-feed" class="tab-content hidden max-w-7xl mx-auto">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 md:mb-8">
+                        <h3 class="text-2xl md:text-3xl font-bold text-slate-800">Explorar Comunidade</h3>
+                        <p id="feed-subtitle" class="text-sm text-slate-500 mt-1 md:mt-0">Itens disponíveis na nuvem</p>
+                    </div>
+                    <div id="feed-list"
+                        class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
+                    </div>
+                </section>
+
+                <!-- ABA 2: MEUS ITENS (Painel do Dono) -->
+                <section id="tab-my-items" class="tab-content hidden max-w-5xl mx-auto">
+                    <div class="flex justify-between items-center mb-6 md:mb-8">
+                        <h3 class="text-2xl md:text-3xl font-bold text-slate-800">Meus Itens</h3>
+                        <button onclick="app.openModal('modal-add-item')"
+                            class="bg-emerald-600 text-white px-4 py-2 md:px-5 md:py-3 rounded-xl text-sm md:text-base font-bold shadow hover:bg-emerald-700 transition flex items-center">
+                            <i class="fa-solid fa-plus mr-2"></i> Cadastrar Novo
+                        </button>
+                    </div>
+                    <div id="my-items-list" class="flex flex-col gap-4 md:gap-5">
+                    </div>
+                </section>
+
+                <!-- ABA 3: MEUS EMPRÉSTIMOS -->
+                <section id="tab-borrows" class="tab-content hidden max-w-5xl mx-auto">
+                    <h3 class="text-2xl md:text-3xl font-bold text-slate-800 mb-6 md:mb-8">Meus Empréstimos</h3>
+                    <div id="my-borrows-list" class="flex flex-col gap-4 md:gap-5">
+                    </div>
+                </section>
+
+                <!-- ABA 4: PERFIL & CONFIGURAÇÕES -->
+                <section id="tab-profile" class="tab-content hidden max-w-2xl mx-auto">
+                    <h3 class="text-2xl md:text-3xl font-bold text-slate-800 mb-6 md:mb-8">Configurações da Conta</h3>
+
+                    <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 mb-6">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div
+                                class="h-16 w-16 bg-emerald-100 rounded-full flex justify-center items-center text-emerald-600 text-2xl">
+                                <i class="fa-solid fa-user-astronaut"></i>
+                            </div>
+                            <div>
+                                <p class="text-xl font-bold text-slate-800" id="profile-display-name"></p>
+                                <p id="profile-role-name" class="text-slate-500 text-sm">Membro da Comunidade</p>
+                            </div>
+                        </div>
+
+                        <!-- Card de ID de Usuário -->
+                        <div
+                            class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-6 flex flex-col sm:flex-row justify-between sm:items-center gap-4 shadow-inner">
+                            <div>
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Seu ID de
+                                    Acesso</p>
+                                <p id="profile-user-id"
+                                    class="font-mono text-base text-slate-800 break-all bg-white py-1 px-2 rounded border border-slate-100 inline-block">
+                                </p>
+                                <p class="text-xs text-slate-400 mt-2"><i class="fa-solid fa-circle-info mr-1"></i>
+                                    Guarde este ID para logar novamente no futuro.</p>
+                            </div>
+                            <button onclick="app.copyId()"
+                                class="shrink-0 bg-white border border-slate-200 py-3 px-4 rounded-lg text-slate-600 hover:text-emerald-600 hover:border-emerald-300 font-bold text-sm transition flex items-center justify-center shadow-sm">
+                                <i class="fa-regular fa-copy mr-2"></i> Copiar ID
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col gap-4">
+                            <button onclick="app.mockSwitchUser()"
+                                class="w-full flex justify-between items-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold p-4 rounded-xl border border-blue-100 transition">
+                                <span class="flex items-center"><i class="fa-solid fa-users w-6 mr-2"></i> Trocar de
+                                    Usuário (Modo Teste)</span>
+                                <i class="fa-solid fa-chevron-right text-blue-400"></i>
+                            </button>
+                            <button onclick="app.showLogoutModal()"
+                                class="w-full flex justify-between items-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold p-4 rounded-xl transition border border-slate-200">
+                                <span class="flex items-center"><i
+                                        class="fa-solid fa-arrow-right-from-bracket w-6 mr-2"></i> Sair do
+                                    Aplicativo</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-400 text-center mt-8 font-medium">EcoEmpréstimo com Firebase • Tempo
+                        Real</p>
+                </section>
+            </main>
+
+            <!-- BOTTOM NAVIGATION BAR (APENAS MOBILE) -->
+            <nav id="bottom-nav"
+                class="md:hidden absolute bottom-0 w-full bg-white border-t border-gray-200 px-6 py-2 pb-4 flex justify-between items-center z-20 rounded-t-2xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                <button onclick="app.switchTab('tab-feed')" data-target="tab-feed"
+                    class="nav-btn mobile-btn text-gray-400 flex flex-col items-center p-2 transition-colors">
+                    <i class="fa-solid fa-compass text-xl mb-1"></i>
+                    <span class="text-[10px] font-bold">Explorar</span>
+                </button>
+                <button onclick="app.switchTab('tab-my-items')" data-target="tab-my-items"
+                    class="nav-btn mobile-btn text-gray-400 flex flex-col items-center p-2 transition-colors">
+                    <i class="fa-solid fa-box text-xl mb-1"></i>
+                    <span class="text-[10px] font-bold">Inventário</span>
+                </button>
+                <button onclick="app.switchTab('tab-borrows')" data-target="tab-borrows"
+                    class="nav-btn mobile-btn text-gray-400 flex flex-col items-center p-2 transition-colors">
+                    <i class="fa-solid fa-hand-holding-heart text-xl mb-1"></i>
+                    <span class="text-[10px] font-bold">Empréstimos</span>
+                </button>
+                <button onclick="app.switchTab('tab-profile')" data-target="tab-profile"
+                    class="nav-btn mobile-btn text-gray-400 flex flex-col items-center p-2 transition-colors">
+                    <i class="fa-solid fa-gear text-xl mb-1"></i>
+                    <span class="text-[10px] font-bold">Perfil</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+
+    <!-- MODAIS            -->
+
+
+    <!-- LOGOUT SEGURO -->
+    <div id="modal-logout"
+        class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[200] flex items-center justify-center p-4 transition-all">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center">
+            <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-2xl mb-4">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">Encerrar Sessão</h3>
+            <p class="text-slate-500 text-sm mb-4">Para acessar sua conta e seus itens novamente no futuro, você
+                precisará do seu ID atual. Copie-o antes de sair:</p>
+
+            <div
+                class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl mb-6 flex justify-between items-center gap-2">
+                <span id="logout-id-display"
+                    class="font-mono text-sm font-bold text-slate-700 break-all text-left"></span>
+                <button onclick="app.copyId()"
+                    class="shrink-0 text-emerald-600 hover:text-emerald-800 bg-emerald-50 w-10 h-10 rounded-lg flex justify-center items-center transition"><i
+                        class="fa-regular fa-copy"></i></button>
+            </div>
+
+            <div class="flex gap-3 w-full">
+                <button onclick="app.closeModal('modal-logout')"
+                    class="flex-1 bg-slate-100 text-slate-700 font-bold py-3 md:py-4 rounded-xl hover:bg-slate-200 transition">Cancelar</button>
+                <button onclick="app.confirmLogout()"
+                    class="flex-1 bg-red-600 text-white font-bold py-3 md:py-4 rounded-xl shadow hover:bg-red-700 transition">Sair
+                    Agora</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adicionar Item -->
+    <div id="modal-add-item"
+        class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-end md:items-center justify-center transition-all">
+        <div
+            class="bg-white w-full md:w-[500px] h-[90%] md:h-auto md:max-h-[90vh] rounded-t-3xl md:rounded-2xl p-6 md:p-8 flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-slate-800">Cadastrar Novo Item</h3>
+                <button onclick="app.closeModal('modal-add-item')"
+                    class="text-slate-400 hover:text-slate-600 text-3xl transition bg-slate-100 hover:bg-slate-200 h-10 w-10 rounded-full flex items-center justify-center pb-1">&times;</button>
+            </div>
+            <div class="flex-1 overflow-y-auto no-scrollbar pr-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Foto do Item</label>
+                <div
+                    class="border-2 border-dashed border-slate-200 rounded-xl p-4 mb-5 bg-slate-50 hover:bg-slate-100 transition cursor-pointer relative">
+                    <input type="file" id="item-image" accept="image/*"
+                        class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-100 file:text-emerald-700 hover:file:bg-emerald-200 cursor-pointer">
+                </div>
+
+                <label class="block text-sm font-bold text-slate-700 mb-2">Nome do Item</label>
+                <input type="text" id="item-name"
+                    class="w-full p-4 border border-slate-200 rounded-xl mb-5 focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800"
+                    placeholder="Ex: Livro de Cálculo 1">
+
+                <label class="block text-sm font-bold text-slate-700 mb-2">Descrição e Condição</label>
+                <textarea id="item-desc" rows="4"
+                    class="w-full p-4 border border-slate-200 rounded-xl mb-6 focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800 resize-none"
+                    placeholder="Qual o estado do item? Por quanto tempo pode emprestar?"></textarea>
+
+                <button onclick="app.saveNewItem()"
+                    class="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-md hover:bg-emerald-700 transition text-lg">Publicar
+                    Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Devolução (Upload de Foto) -->
+    <div id="modal-return-item"
+        class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 md:p-8 shadow-2xl">
+            <h3 class="text-2xl font-bold mb-2 text-slate-800">Devolver Item</h3>
+            <p class="text-slate-500 mb-6">Tire uma foto clara do estado atual do item para que o dono possa conferir
+                antes de confirmar a devolução.</p>
+            <input type="hidden" id="return-item-id">
+
+            <div class="border-2 border-dashed border-slate-200 rounded-xl p-4 mb-6 bg-slate-50">
+                <input type="file" id="return-image" accept="image/*" capture="environment"
+                    class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-100 file:text-emerald-700 cursor-pointer">
+            </div>
+
+            <div class="flex gap-3 mt-2">
+                <button onclick="app.closeModal('modal-return-item')"
+                    class="flex-1 bg-slate-100 text-slate-700 font-bold py-3 md:py-4 rounded-xl hover:bg-slate-200 transition">Cancelar</button>
+                <button onclick="app.submitReturn()"
+                    class="flex-1 bg-emerald-600 text-white font-bold py-3 md:py-4 rounded-xl shadow hover:bg-emerald-700 transition">Enviar
+                    Foto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmar Recebimento (Avaliar Foto) -->
+    <div id="modal-review-return"
+        class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 md:p-8 shadow-2xl">
+            <h3 class="text-2xl font-bold mb-4 text-slate-800">Conferir Devolução</h3>
+            <p class="text-sm text-slate-500 mb-3">Foto enviada pelo usuário no momento da devolução:</p>
+            <div class="bg-slate-100 rounded-xl p-2 mb-6">
+                <img id="review-return-image" src="" alt="Estado da Devolução"
+                    class="w-full h-56 object-contain rounded-lg">
+            </div>
+            <input type="hidden" id="review-item-id">
+            <div class="flex gap-3">
+                <button onclick="app.closeModal('modal-review-return')"
+                    class="flex-1 bg-slate-100 text-slate-700 font-bold py-3 md:py-4 rounded-xl hover:bg-slate-200 transition">Voltar</button>
+                <button onclick="app.confirmReceipt()"
+                    class="flex-1 bg-emerald-600 text-white font-bold py-3 md:py-4 rounded-xl shadow hover:bg-emerald-700 transition">Confirmar
+                    Recebimento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code -->
+    <div id="modal-qrcode"
+        class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all">
+        <div class="bg-white max-w-sm w-full rounded-3xl p-8 flex flex-col items-center shadow-2xl">
+            <div
+                class="bg-emerald-100 text-emerald-600 h-12 w-12 rounded-full flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-center text-slate-800">Código do Item</h3>
+            <p class="text-sm text-slate-500 mb-6 text-center">Mostre este código para o usuário ao entregar ou receber
+                o item fisicamente.</p>
+
+            <div id="qrcode-container" class="mb-6 p-6 bg-white border-2 border-slate-100 rounded-2xl shadow-inner">
+            </div>
+
+            <button onclick="app.closeModal('modal-qrcode')"
+                class="w-full bg-slate-800 text-white font-bold py-4 rounded-xl shadow-md hover:bg-slate-900 transition">Fechar</button>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
